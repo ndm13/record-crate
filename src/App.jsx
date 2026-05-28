@@ -178,11 +178,6 @@ function App() {
           </section>
         </div>
 
-        {/* Mobile drawer backdrop */}
-        <Show when={selectedAlbum()}>
-          <div class="drawer-backdrop" onClick={handleDeselect}></div>
-        </Show>
-
         <div 
           ref={panelRef}
           class={`right-panel ${selectedAlbum() ? 'drawer-open' : ''} ${isExpanded() ? 'expanded' : ''}`}
@@ -201,6 +196,11 @@ function App() {
           </section>
         </div>
       </main>
+
+      {/* Mobile drawer backdrop */}
+      <Show when={selectedAlbum()}>
+        <div class="drawer-backdrop" onClick={handleDeselect}></div>
+      </Show>
 
       {/* Add Album Search Modal Popup Overlay */}
       <Show when={showSearchModal()}>
