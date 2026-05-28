@@ -604,8 +604,8 @@ button:disabled {
 }
 
 .detail-cover-image {
-  width: 200px;
-  height: 200px;
+  width: 150px;
+  height: 150px;
   object-fit: cover;
   border-radius: 12px;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
@@ -618,8 +618,8 @@ button:disabled {
 }
 
 .detail-cover-placeholder {
-  width: 200px;
-  height: 200px;
+  width: 150px;
+  height: 150px;
   border-radius: 12px;
   background: linear-gradient(135deg, #1e1b4b 0%, #0f0c1b 100%);
   display: flex;
@@ -862,7 +862,7 @@ button:disabled {
 }
 
 .title-and-year {
-  display: flex;
+  display: inline-flex;
   align-items: baseline;
   gap: 0.5rem;
   flex-wrap: wrap;
@@ -872,6 +872,7 @@ button:disabled {
   font-size: 1.1rem;
   color: var(--text-muted);
   font-weight: 600;
+  line-height: inherit;
 }
 
 .detail-genres-container {
