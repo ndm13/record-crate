@@ -30,6 +30,14 @@ export default function AlbumDetail(props) {
     setArtistMbid(album?.artistMbid || '');
     if (!album) return;
 
+    // Load instantly from IndexedDB cache if available
+    if (album.genres && album.streamingLinks) {
+      setGenres(album.genres);
+      setLinks(album.streamingLinks);
+      setLoadingLinks(false);
+      return;
+    }
+
     setLoadingLinks(true);
     try {
       // 1. Fetch details from MusicBrainz including relationships and genres
@@ -37,18 +45,14 @@ export default function AlbumDetail(props) {
       const directLinks = extractStreamingLinks(details);
       const genreNames = extractGenres(details);
       
-      setGenres(genreNames.slice(0, 4)); // Show top 4 genres
+      const finalGenres = genreNames.slice(0, 4);
+      setGenres(finalGenres); // Show top 4 genres
       
       // Resolve and cache artist MBID if available and not already saved
       const artistCredit = details['artist-credit'] || [];
       const resolvedArtistMbid = artistCredit[0]?.artist?.id || '';
       if (resolvedArtistMbid) {
         setArtistMbid(resolvedArtistMbid);
-        if (!album.artistMbid) {
-          db.albums.update(album.id, { artistMbid: resolvedArtistMbid }).catch(err => {
-            console.warn('Failed to update artistMbid in IndexedDB:', err);
-          });
-        }
       }
       let resolvedLinks = { ...directLinks };
 
@@ -70,6 +74,18 @@ export default function AlbumDetail(props) {
       }
       
       setLinks(resolvedLinks);
+
+      // Cache details in database to avoid future network requests
+      const updates = {
+        genres: finalGenres,
+        streamingLinks: resolvedLinks
+      };
+      if (resolvedArtistMbid && !album.artistMbid) {
+        updates.artistMbid = resolvedArtistMbid;
+      }
+      db.albums.update(album.id, updates).catch(err => {
+        console.warn('Failed to cache details in IndexedDB:', err);
+      });
     } catch (e) {
       console.warn("Failed resolving links/genres:", e);
     } finally {
@@ -178,7 +194,15 @@ export default function AlbumDetail(props) {
               <Show when={genres().length > 0}>
                 <div class="detail-genres-container">
                   <For each={genres()}>
-                    {(genre) => <span class="genre-tag">{genre}</span>}
+                    {(genre) => (
+                      <span 
+                        onClick={() => props.onGenreClick?.(genre)} 
+                        class="genre-tag"
+                        title={`Filter crate by ${genre}`}
+                      >
+                        {genre}
+                      </span>
+                    )}
                   </For>
                 </div>
               </Show>

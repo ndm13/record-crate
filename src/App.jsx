@@ -8,6 +8,7 @@ import './App.css';
 function App() {
   const [selectedAlbum, setSelectedAlbum] = createSignal(null);
   const [showSearchModal, setShowSearchModal] = createSignal(false);
+  const [activeGenre, setActiveGenre] = createSignal(null);
   const [isExpanded, setIsExpanded] = createSignal(false);
   const [isDragging, setIsDragging] = createSignal(false);
   const [dragOffset, setDragOffset] = createSignal(0);
@@ -174,6 +175,8 @@ function App() {
             <AlbumList 
               onSelect={handleSelectAlbum} 
               selectedId={() => selectedAlbum() ? selectedAlbum().id : null} 
+              activeGenre={activeGenre}
+              onClearGenre={() => setActiveGenre(null)}
             />
           </section>
         </div>
@@ -192,6 +195,10 @@ function App() {
             <AlbumDetail 
               album={selectedAlbum} 
               onDelete={handleDeselect} 
+              onGenreClick={(genre) => {
+                setActiveGenre(genre);
+                handleDeselect(); // Dismiss drawer on mobile so they see the filtered list
+              }}
             />
           </section>
         </div>

@@ -59,16 +59,41 @@ export default function AlbumList(props) {
   const getAlbumsList = () => {
     const list = albums();
     if (!list) return [];
-    return [...list].reverse();
+    let result = [...list].reverse();
+    if (props.activeGenre()) {
+      result = result.filter(album => 
+        album.genres && album.genres.some(g => g.toLowerCase() === props.activeGenre().toLowerCase())
+      );
+    }
+    return result;
   };
 
   return (
     <div class="album-list-section">
       <h2>Your Crate</h2>
       
+      <Show when={props.activeGenre()}>
+        <div class="filter-status-bar">
+          <span class="filter-label">Filter:</span>
+          <span class="filter-value">{props.activeGenre()}</span>
+          <button onClick={props.onClearGenre} class="btn-clear-filter" title="Clear Filter">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </Show>
+      
       <Show 
         when={getAlbumsList().length > 0} 
-        fallback={<div class="empty-crate">Your crate is empty. Search and add some records above!</div>}
+        fallback={
+          <div class="empty-crate">
+            <Show 
+              when={props.activeGenre()} 
+              fallback={"Your crate is empty. Search and add some records above!"}
+            >
+              No records in your crate match the genre "{props.activeGenre()}"
+            </Show>
+          </div>
+        }
       >
         <div class="crate-grid">
           <For each={getAlbumsList()}>
