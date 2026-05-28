@@ -956,16 +956,8 @@ button:disabled {
   letter-spacing: 0.03em;
 }
 
-/* Sidebar sticky viewport pinning on desktop */
 .right-panel {
   align-self: stretch;
-}
-
-.right-panel .detail-section {
-  position: sticky;
-  top: 2rem;
-  height: calc(100vh - 4rem);
-  overflow-y: auto;
 }
 
 /* Custom scrollbar for detail-section */
@@ -1087,5 +1079,62 @@ button:disabled {
   /* Force minimum height to prevent scrolling bounce on short details */
   .detail-content {
     min-height: 100vh;
+  }
+}
+
+/* Desktop Dashboard Layout */
+@media (min-width: 769px) {
+  .app-container {
+    height: 100vh;
+    min-height: 100vh;
+    max-height: 100vh;
+    overflow: hidden;
+    padding: 1.5rem 1.5rem 1rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .app-header {
+    margin-bottom: 1.5rem;
+    flex-shrink: 0;
+  }
+
+  .app-main {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 2rem;
+    flex-grow: 1;
+    min-height: 0; /* Allows grid items to shrink and fit */
+    align-items: stretch;
+  }
+
+  .left-panel, .right-panel {
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .left-panel .list-section,
+  .right-panel .detail-section {
+    height: 100%;
+    overflow-y: auto;
+  }
+
+  .list-section::-webkit-scrollbar,
+  .detail-section::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .list-section::-webkit-scrollbar-thumb,
+  .detail-section::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 4px;
+  }
+
+  .app-footer {
+    margin-top: 1rem;
+    padding-top: 0.75rem;
+    flex-shrink: 0;
   }
 }
