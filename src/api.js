@@ -1,0 +1,87 @@
+const BASE_URL = 'https://musicbrainz.org/ws/2';
+const USER_AGENT = 'RecordCrate/1.0 (ndm0113@gmail.com)';
+
+// Simple rate limiter: track last request time and delay if needed
+let lastRequestTime = 0;
+const MIN_DELAY_MS = 1050; // slightly more than 1s to be safe
+
+async function rateLimitedFetch(url) {
+  const now = Date.now();
+  const timeSinceLast = now - lastRequestTime;
+  if (timeSinceLast < MIN_DELAY_MS) {
+    const delay = MIN_DELAY_MS - timeSinceLast;
+    await new Promise(resolve => setTimeout(resolve, delay));
+  }
+  lastRequestTime = Date.now();
+
+  const response = await fetch(url, {
+    headers: {
+      'User-Agent': USER_AGENT,
+      'Accept': 'application/json'
+    }
+  });
+
+  if (response.status === 503) {
+    throw new Error('MusicBrainz rate limit exceeded. Please wait a moment and try again.');
+  }
+
+  if (!response.ok) {
+    throw new Error(`MusicBrainz API error: ${response.statusText}`);
+  }
+
+  return response.json();
+}
+
+/**
+ * Search MusicBrainz for release groups matching artist and/or album title.
+ */
+export async function searchAlbums(artist, title) {
+  if (!artist && !title) return [];
+
+  const queryParts = [];
+  if (title) {
+    // Escape Lucene special characters or quotes if necessary, but simple double quotes work well
+    queryParts.push(`releasegroup:"${title.replace(/"/g, '\\"')}"`);
+  }
+  if (artist) {
+    queryParts.push(`artist:"${artist.replace(/"/g, '\\"')}"`);
+  }
+
+  const query = encodeURIComponent(queryParts.join(' AND '));
+  const url = `${BASE_URL}/release-group/?query=${query}&fmt=json&limit=10`;
+
+  try {
+    const data = await rateLimitedFetch(url);
+    const releaseGroups = data['release-groups'] || [];
+    
+    return releaseGroups.map(rg => {
+      const artistCredit = rg['artist-credit'] || [];
+      const artistName = artistCredit.map(ac => ac.name).join(' ');
+      return {
+        mbid: rg.id,
+        title: rg.title,
+        artist: artistName,
+        type: rg['primary-type'] || 'Album',
+        score: rg.score || 0,
+        // Optional: date of first release
+        firstReleaseDate: rg['first-release-date'] || 'Unknown Date'
+      };
+    });
+  } catch (error) {
+    console.error('Error searching MusicBrainz:', error);
+    throw error;
+  }
+}
+
+/**
+ * Fetch detailed information for a release group, including URL relationships (streaming links).
+ */
+export async function getAlbumDetails(mbid) {
+  const url = `${BASE_URL}/release-group/${mbid}?inc=url-rels&fmt=json`;
+  try {
+    return await rateLimitedFetch(url);
+  } catch (error) {
+    console.error(`Error fetching release group details for ${mbid}:`, error);
+    throw error;
+  }
+}

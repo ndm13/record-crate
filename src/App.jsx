@@ -1,106 +1,59 @@
-import { createSignal } from 'solid-js'
-import solidLogo from './assets/solid.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+import { createSignal } from 'solid-js';
+import AddAlbum from './components/AddAlbum';
+import AlbumList from './components/AlbumList';
+import AlbumDetail from './components/AlbumDetail';
+import './App.css';
 
 function App() {
-  const [count, setCount] = createSignal(0)
+  const [selectedAlbum, setSelectedAlbum] = createSignal(null);
+
+  const handleSelectAlbum = (album) => {
+    setSelectedAlbum(album);
+  };
+
+  const handleDeselect = () => {
+    setSelectedAlbum(null);
+  };
 
   return (
-    <>
-      <section id="center">
-        <div class="hero">
-          <img src={heroImg} class="base" width="170" height="179" alt="" />
-          <img src={solidLogo} class="framework" alt="Solid logo" />
-          <img src={viteLogo} class="vite" alt="Vite logo" />
+    <div class="app-container">
+      <header class="app-header">
+        <div class="logo-area">
+          <span class="disc-spinner">💿</span>
+          <h1>Record Crate</h1>
         </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          class="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count()}
-        </button>
-      </section>
+        <p class="subtitle">Your personal vinyl backlog & album recommendations stack</p>
+      </header>
 
-      <div class="ticks"></div>
+      <main class="app-main">
+        <div class="left-panel">
+          <section class="section-card search-section">
+            <AddAlbum />
+          </section>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg class="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img class="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://solidjs.com/" target="_blank">
-                <img class="button-icon" src={solidLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+          <section class="section-card list-section">
+            <AlbumList 
+              onSelect={handleSelectAlbum} 
+              selectedId={() => selectedAlbum() ? selectedAlbum().id : null} 
+            />
+          </section>
         </div>
-        <div id="social">
-          <svg class="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg class="button-icon" role="presentation" aria-hidden="true">
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg class="button-icon" role="presentation" aria-hidden="true">
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg class="button-icon" role="presentation" aria-hidden="true">
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg class="button-icon" role="presentation" aria-hidden="true">
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
 
-      <div class="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+        <div class="right-panel">
+          <section class="section-card detail-section">
+            <AlbumDetail 
+              album={selectedAlbum} 
+              onDelete={handleDeselect} 
+            />
+          </section>
+        </div>
+      </main>
+      
+      <footer class="app-footer">
+        <p>Record Crate PWA • Local-first storage backed by Dexie.js & MusicBrainz</p>
+      </footer>
+    </div>
+  );
 }
 
-export default App
+export default App;
