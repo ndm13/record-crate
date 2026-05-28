@@ -56,6 +56,20 @@ export default function AlbumList(props) {
     liveQuery(() => db.albums.orderBy('addedAt').toArray())
   );
 
+  const getGenreCounts = () => {
+    const list = albums();
+    if (!list) return {};
+    const counts = {};
+    list.forEach(album => {
+      if (album.genres) {
+        album.genres.forEach(genre => {
+          counts[genre] = (counts[genre] || 0) + 1;
+        });
+      }
+    });
+    return counts;
+  };
+
   const getAlbumsList = () => {
     const list = albums();
     if (!list) return [];
@@ -70,7 +84,29 @@ export default function AlbumList(props) {
 
   return (
     <div class="album-list-section">
-      <h2>Your Crate</h2>
+      <div class="list-header-row">
+        <h2>Your Crate</h2>
+        <select 
+          value={props.activeGenre() || ''} 
+          onChange={(e) => {
+            const val = e.target.value;
+            if (val) {
+              props.onGenreSelect(val);
+            } else {
+              props.onClearGenre();
+            }
+          }}
+          class="genre-select-dropdown"
+          title="Filter crate by genre"
+        >
+          <option value="">All Genres</option>
+          <For each={Object.entries(getGenreCounts()).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))}>
+            {([genre, count]) => (
+              <option value={genre}>{genre} ({count})</option>
+            )}
+          </For>
+        </select>
+      </div>
       
       <Show when={props.activeGenre()}>
         <div class="filter-status-bar">

@@ -176,6 +176,7 @@ function App() {
               onSelect={handleSelectAlbum} 
               selectedId={() => selectedAlbum() ? selectedAlbum().id : null} 
               activeGenre={activeGenre}
+              onGenreSelect={setActiveGenre}
               onClearGenre={() => setActiveGenre(null)}
             />
           </section>
