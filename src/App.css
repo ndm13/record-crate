@@ -514,7 +514,7 @@ button:disabled {
   position: sticky;
   top: -1.75rem;
   z-index: 10;
-  background: rgba(20, 18, 38, 0.95);
+  background: rgba(15, 12, 27, 0.98);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   display: flex;
@@ -523,9 +523,13 @@ button:disabled {
   flex-wrap: wrap;
   gap: 1rem;
   border-bottom: 1px solid var(--card-border);
-  padding: 1.75rem 0 1.25rem 0;
+  padding: 1.75rem 1.75rem 1.25rem 1.75rem;
   margin-top: -1.75rem;
+  margin-left: -1.75rem;
+  margin-right: -1.75rem;
   margin-bottom: 0.5rem;
+  border-top-left-radius: 16px;
+  border-top-right-radius: 16px;
 }
 
 .detail-footer-info {
@@ -954,15 +958,13 @@ button:disabled {
 
 /* Sidebar sticky viewport pinning on desktop */
 .right-panel {
-  position: sticky;
-  top: 2rem;
-  height: calc(100vh - 4rem);
-  display: flex;
-  flex-direction: column;
+  align-self: stretch;
 }
 
 .right-panel .detail-section {
-  height: 100%;
+  position: sticky;
+  top: 2rem;
+  height: calc(100vh - 4rem);
   overflow-y: auto;
 }
 
@@ -1043,6 +1045,8 @@ button:disabled {
   }
   
   .right-panel .detail-section {
+    position: relative; /* Reset desktop sticky */
+    top: auto;
     background: transparent;
     border: none;
     backdrop-filter: none;
@@ -1070,7 +1074,18 @@ button:disabled {
   .detail-header {
     top: -1.5rem;
     margin-top: -1.5rem;
+    margin-left: -1.5rem;
+    margin-right: -1.5rem;
     padding-top: 1.5rem;
-    background: rgba(8, 7, 16, 0.95);
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+    background: rgba(8, 7, 16, 0.98);
+    border-top-left-radius: 20px;
+    border-top-right-radius: 20px;
+  }
+
+  /* Force minimum height to prevent scrolling bounce on short details */
+  .detail-content {
+    min-height: 100vh;
   }
 }
