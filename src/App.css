@@ -862,17 +862,20 @@ button:disabled {
 }
 
 .title-and-year {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.5rem;
-  flex-wrap: wrap;
+  display: block;
+  margin-bottom: 0.25rem;
+}
+
+.title-and-year .title-link {
+  display: inline !important;
 }
 
 .detail-header-year {
+  display: inline;
   font-size: 1.1rem;
   color: var(--text-muted);
   font-weight: 600;
-  line-height: inherit;
+  margin-left: 0.4rem;
 }
 
 .detail-genres-container {
