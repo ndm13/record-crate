@@ -57,10 +57,12 @@ export async function searchAlbums(artist, title) {
     return releaseGroups.map(rg => {
       const artistCredit = rg['artist-credit'] || [];
       const artistName = artistCredit.map(ac => ac.name).join(' ');
+      const artistMbid = artistCredit[0]?.artist?.id || '';
       return {
         mbid: rg.id,
         title: rg.title,
         artist: artistName,
+        artistMbid: artistMbid,
         type: rg['primary-type'] || 'Album',
         score: rg.score || 0,
         // Optional: date of first release
@@ -77,7 +79,7 @@ export async function searchAlbums(artist, title) {
  * Fetch detailed information for a release group, including URL relationships (streaming links) and genres.
  */
 export async function getAlbumDetails(mbid) {
-  const url = `${BASE_URL}/release-group/${mbid}?inc=url-rels+genres&fmt=json`;
+  const url = `${BASE_URL}/release-group/${mbid}?inc=url-rels+genres+artist-credits&fmt=json`;
   try {
     return await rateLimitedFetch(url);
   } catch (error) {

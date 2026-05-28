@@ -54,6 +54,7 @@ export default function AddAlbum(props) {
         mbid: album.mbid,
         title: album.title,
         artist: album.artist,
+        artistMbid: album.artistMbid || '',
         type: album.type,
         firstReleaseDate: album.firstReleaseDate,
         coverUrl: coverUrl || '',

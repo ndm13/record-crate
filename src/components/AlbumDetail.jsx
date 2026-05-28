@@ -5,6 +5,7 @@ import { getAlbumDetails, extractStreamingLinks, fetchOdesliLinks, extractGenres
 export default function AlbumDetail(props) {
   const [links, setLinks] = createSignal({});
   const [genres, setGenres] = createSignal([]);
+  const [artistMbid, setArtistMbid] = createSignal('');
   const [loadingLinks, setLoadingLinks] = createSignal(false);
 
   const handleDelete = async () => {
@@ -26,6 +27,7 @@ export default function AlbumDetail(props) {
     const album = props.album();
     setLinks({});
     setGenres([]);
+    setArtistMbid(album?.artistMbid || '');
     if (!album) return;
 
     setLoadingLinks(true);
@@ -36,6 +38,18 @@ export default function AlbumDetail(props) {
       const genreNames = extractGenres(details);
       
       setGenres(genreNames.slice(0, 4)); // Show top 4 genres
+      
+      // Resolve and cache artist MBID if available and not already saved
+      const artistCredit = details['artist-credit'] || [];
+      const resolvedArtistMbid = artistCredit[0]?.artist?.id || '';
+      if (resolvedArtistMbid) {
+        setArtistMbid(resolvedArtistMbid);
+        if (!album.artistMbid) {
+          db.albums.update(album.id, { artistMbid: resolvedArtistMbid }).catch(err => {
+            console.warn('Failed to update artistMbid in IndexedDB:', err);
+          });
+        }
+      }
       let resolvedLinks = { ...directLinks };
 
       // 2. If we found a direct streaming URL, resolve with Odesli to get other platforms
@@ -100,6 +114,7 @@ export default function AlbumDetail(props) {
       >
         {(album) => (
           <div class="detail-content">
+            <div class="drawer-handle"></div>
             <div class="detail-header">
               <h2>Album Details</h2>
               <div class="detail-header-actions">
@@ -133,26 +148,40 @@ export default function AlbumDetail(props) {
                 </div>
                 
                 <div class="detail-title-group">
+                  <div class="title-and-year">
+                    <a 
+                      href={`https://musicbrainz.org/release-group/${album().mbid}`}
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      class="title-link"
+                      title="View on MusicBrainz"
+                    >
+                      <span class="value title-value">{album().title}</span>
+                    </a>
+                    <Show when={album().firstReleaseDate}>
+                      <span class="detail-header-year">({album().firstReleaseDate.substring(0, 4)})</span>
+                    </Show>
+                  </div>
                   <a 
-                    href={`https://musicbrainz.org/release-group/${album().mbid}`}
-                    target="_blank" 
-                    rel="noopener noreferrer"
-                    class="title-link"
-                    title="View on MusicBrainz"
-                  >
-                    <span class="value title-value">{album().title}</span>
-                  </a>
-                  <a 
-                    href={`https://musicbrainz.org/search?query=artist%3A%22${encodeURIComponent(album().artist)}%22&type=artist`}
+                    href={artistMbid() ? `https://musicbrainz.org/artist/${artistMbid()}` : `https://musicbrainz.org/search?query=artist%3A%22${encodeURIComponent(album().artist)}%22&type=artist`}
                     target="_blank" 
                     rel="noopener noreferrer"
                     class="artist-link"
-                    title="Search Artist on MusicBrainz"
+                    title={artistMbid() ? "View Artist on MusicBrainz" : "Search Artist on MusicBrainz"}
                   >
                     <span class="value artist-value">by {album().artist}</span>
                   </a>
                 </div>
               </div>
+
+              {/* Genre Tags Block above listen links */}
+              <Show when={genres().length > 0}>
+                <div class="detail-genres-container">
+                  <For each={genres()}>
+                    {(genre) => <span class="genre-tag">{genre}</span>}
+                  </For>
+                </div>
+              </Show>
 
               {/* Streaming Playback Services Section */}
               <div class="detail-playback-section">
@@ -238,36 +267,9 @@ export default function AlbumDetail(props) {
 
               {/* Metadata Info */}
               <div class="detail-info-group">
-                <Show when={genres().length > 0}>
-                  <div class="detail-row">
-                    <span class="label">Genres</span>
-                    <div class="genre-tags">
-                      <For each={genres()}>
-                        {(genre) => <span class="genre-tag">{genre}</span>}
-                      </For>
-                    </div>
-                  </div>
-                </Show>
-                
-                <div class="detail-row">
-                  <span class="label">Type</span>
-                  <span class="value">{album().type || 'Album'}</span>
-                </div>
                 <div class="detail-row">
                   <span class="label">Release Date</span>
                   <span class="value">{album().firstReleaseDate || 'Unknown'}</span>
-                </div>
-                <div class="detail-row">
-                  <span class="label">MusicBrainz ID (MBID)</span>
-                  <a 
-                    href={`https://musicbrainz.org/release-group/${album().mbid}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="code-value-link"
-                    title="Open release group on MusicBrainz"
-                  >
-                    <span class="value code-value">{album().mbid}</span>
-                  </a>
                 </div>
                 <div class="detail-row">
                   <span class="label">Added to Crate</span>

@@ -1,4 +1,4 @@
-import { createSignal, Show } from 'solid-js';
+import { createSignal, Show, createEffect } from 'solid-js';
 import db from './db';
 import AddAlbum from './components/AddAlbum';
 import AlbumList from './components/AlbumList';
@@ -8,13 +8,81 @@ import './App.css';
 function App() {
   const [selectedAlbum, setSelectedAlbum] = createSignal(null);
   const [showSearchModal, setShowSearchModal] = createSignal(false);
+  const [isExpanded, setIsExpanded] = createSignal(false);
+  const [isDragging, setIsDragging] = createSignal(false);
+  const [dragOffset, setDragOffset] = createSignal(0);
+  let startY = 0;
+  let panelRef;
 
   const handleSelectAlbum = (album) => {
     setSelectedAlbum(album);
+    setIsExpanded(false);
   };
 
   const handleDeselect = () => {
     setSelectedAlbum(null);
+    setIsExpanded(false);
+  };
+
+  createEffect(() => {
+    if (selectedAlbum()) {
+      setIsExpanded(false);
+      setDragOffset(0);
+      if (panelRef) {
+        panelRef.style.transform = '';
+      }
+    }
+  });
+
+  const handleTouchStart = (e) => {
+    const scrollContainer = panelRef?.querySelector('.detail-section');
+    if (scrollContainer && scrollContainer.scrollTop > 0) {
+      return;
+    }
+    
+    startY = e.touches[0].clientY;
+    setIsDragging(true);
+    if (panelRef) {
+      panelRef.style.transition = 'none';
+    }
+  };
+
+  const handleTouchMove = (e) => {
+    if (!isDragging()) return;
+    const currentY = e.touches[0].clientY;
+    const deltaY = currentY - startY;
+    
+    if (deltaY > 0) {
+      setDragOffset(deltaY);
+      if (panelRef) {
+        panelRef.style.transform = `translateY(${deltaY}px)`;
+      }
+    }
+  };
+
+  const handleTouchEnd = () => {
+    if (!isDragging()) return;
+    setIsDragging(false);
+    
+    if (panelRef) {
+      panelRef.style.transition = 'transform 0.3s cubic-bezier(0.32, 0.94, 0.6, 1), height 0.3s ease';
+      
+      if (dragOffset() > 120) {
+        handleDeselect();
+      } else {
+        panelRef.style.transform = '';
+      }
+    }
+    setDragOffset(0);
+  };
+
+  const handleScroll = (e) => {
+    const scrollTop = e.currentTarget.scrollTop;
+    if (scrollTop > 10 && !isExpanded()) {
+      setIsExpanded(true);
+    } else if (scrollTop <= 0 && isExpanded()) {
+      setIsExpanded(false);
+    }
   };
 
   // Export crate as JSON file
@@ -56,6 +124,7 @@ function App() {
                 mbid: album.mbid,
                 title: album.title,
                 artist: album.artist,
+                artistMbid: album.artistMbid || '',
                 type: album.type || 'Album',
                 firstReleaseDate: album.firstReleaseDate || '',
                 coverUrl: album.coverUrl || '',
@@ -114,8 +183,17 @@ function App() {
           <div class="drawer-backdrop" onClick={handleDeselect}></div>
         </Show>
 
-        <div class={`right-panel ${selectedAlbum() ? 'drawer-open' : ''}`}>
-          <section class="section-card detail-section">
+        <div 
+          ref={panelRef}
+          class={`right-panel ${selectedAlbum() ? 'drawer-open' : ''} ${isExpanded() ? 'expanded' : ''}`}
+          onTouchStart={handleTouchStart}
+          onTouchMove={handleTouchMove}
+          onTouchEnd={handleTouchEnd}
+        >
+          <section 
+            class="section-card detail-section"
+            onScroll={handleScroll}
+          >
             <AlbumDetail 
               album={selectedAlbum} 
               onDelete={handleDeselect} 

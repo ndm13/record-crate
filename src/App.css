@@ -144,7 +144,7 @@ body {
   align-items: start;
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 768px) {
   .app-main {
     grid-template-columns: 1fr;
   }
@@ -861,6 +861,27 @@ button:disabled {
   flex-grow: 1;
 }
 
+.title-and-year {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.detail-header-year {
+  font-size: 1.1rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.detail-genres-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
 .detail-title-group .title-link,
 .detail-title-group .artist-link {
   text-decoration: none;
@@ -917,7 +938,21 @@ button:disabled {
 }
 
 /* Responsive Drawer for mobile */
+/* Visual Handle for Drawer */
+.drawer-handle {
+  display: none;
+}
+
 @media (max-width: 768px) {
+  .drawer-handle {
+    display: block;
+    width: 40px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 2px;
+    margin: 0.25rem auto 0.75rem auto;
+  }
+
   .right-panel {
     position: fixed;
     bottom: 0;
@@ -931,12 +966,16 @@ button:disabled {
     box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.8);
     z-index: 1001;
     transform: translateY(100%);
-    transition: transform 0.35s cubic-bezier(0.32, 0.94, 0.6, 1);
+    transition: transform 0.3s cubic-bezier(0.32, 0.94, 0.6, 1), height 0.3s ease;
     overflow: hidden;
   }
   
   .right-panel.drawer-open {
     transform: translateY(0);
+  }
+
+  .right-panel.expanded {
+    height: 95vh;
   }
   
   .drawer-backdrop {
