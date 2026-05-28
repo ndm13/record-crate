@@ -48,29 +48,49 @@ export default function AlbumDetail(props) {
             </div>
             
             <div class="detail-body">
-              <div class="detail-row">
-                <span class="label">Title</span>
-                <span class="value title-value">{album().title}</span>
+              {/* Cover Art Display in Details Panel */}
+              <div class="detail-artwork-area">
+                <Show 
+                  when={album().coverUrl} 
+                  fallback={
+                    <div class="detail-cover-placeholder">
+                      <span class="placeholder-disc">💿</span>
+                    </div>
+                  }
+                >
+                  <img 
+                    src={album().coverUrl} 
+                    alt={album().title} 
+                    class="detail-cover-image" 
+                  />
+                </Show>
               </div>
-              <div class="detail-row">
-                <span class="label">Artist</span>
-                <span class="value artist-value">{album().artist}</span>
-              </div>
-              <div class="detail-row">
-                <span class="label">Type</span>
-                <span class="value">{album().type || 'Album'}</span>
-              </div>
-              <div class="detail-row">
-                <span class="label">Release Date</span>
-                <span class="value">{album().firstReleaseDate || 'Unknown'}</span>
-              </div>
-              <div class="detail-row">
-                <span class="label">MusicBrainz ID (MBID)</span>
-                <span class="value code-value">{album().mbid}</span>
-              </div>
-              <div class="detail-row">
-                <span class="label">Added to Crate</span>
-                <span class="value">{formattedDate(album().addedAt)}</span>
+
+              <div class="detail-info-group">
+                <div class="detail-row">
+                  <span class="label">Title</span>
+                  <span class="value title-value">{album().title}</span>
+                </div>
+                <div class="detail-row">
+                  <span class="label">Artist</span>
+                  <span class="value artist-value">{album().artist}</span>
+                </div>
+                <div class="detail-row">
+                  <span class="label">Type</span>
+                  <span class="value">{album().type || 'Album'}</span>
+                </div>
+                <div class="detail-row">
+                  <span class="label">Release Date</span>
+                  <span class="value">{album().firstReleaseDate || 'Unknown'}</span>
+                </div>
+                <div class="detail-row">
+                  <span class="label">MusicBrainz ID (MBID)</span>
+                  <span class="value code-value">{album().mbid}</span>
+                </div>
+                <div class="detail-row">
+                  <span class="label">Added to Crate</span>
+                  <span class="value">{formattedDate(album().addedAt)}</span>
+                </div>
               </div>
             </div>
           </div>

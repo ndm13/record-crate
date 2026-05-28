@@ -1,6 +1,6 @@
 import { createSignal, For, Show } from 'solid-js';
 import db from '../db';
-import { searchAlbums } from '../api';
+import { searchAlbums, getCoverArtUrl } from '../api';
 
 export default function AddAlbum(props) {
   const [artist, setArtist] = createSignal('');
@@ -48,12 +48,15 @@ export default function AddAlbum(props) {
         return;
       }
 
+      const coverUrl = await getCoverArtUrl(album.mbid);
+
       await db.albums.add({
         mbid: album.mbid,
         title: album.title,
         artist: album.artist,
         type: album.type,
         firstReleaseDate: album.firstReleaseDate,
+        coverUrl: coverUrl || '',
         addedAt: Date.now()
       });
 

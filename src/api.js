@@ -85,3 +85,22 @@ export async function getAlbumDetails(mbid) {
     throw error;
   }
 }
+
+/**
+ * Check if cover art exists for a release group and return the front-500 image URL.
+ * Returns null if no cover art is found.
+ */
+export async function getCoverArtUrl(mbid) {
+  const url = `https://coverartarchive.org/release-group/${mbid}`;
+  try {
+    // CAA is hosted on Internet Archive and doesn't have the same strict rate limits,
+    // so we can use standard fetch.
+    const response = await fetch(url, { method: 'HEAD' });
+    if (response.ok) {
+      return `https://coverartarchive.org/release-group/${mbid}/front-500`;
+    }
+  } catch (error) {
+    console.warn(`Cover Art Archive not found or returned error for MBID ${mbid}:`, error);
+  }
+  return null;
+}
