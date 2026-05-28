@@ -265,17 +265,10 @@ export default function AlbumDetail(props) {
                 </div>
               </div>
 
-              {/* Metadata Info */}
-              <div class="detail-info-group">
-                <div class="detail-row">
-                  <span class="label">Release Date</span>
-                  <span class="value">{album().firstReleaseDate || 'Unknown'}</span>
-                </div>
-                <div class="detail-row">
-                  <span class="label">Added to Crate</span>
-                  <span class="value">{formattedDate(album().addedAt)}</span>
-                </div>
-              </div>
+              {/* Simple Footer String */}
+              <footer class="detail-footer-info">
+                Added to crate <strong>{formattedDate(album().addedAt)}</strong>
+              </footer>
             </div>
           </div>
         )}
