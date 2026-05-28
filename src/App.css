@@ -598,3 +598,126 @@ button:disabled {
   opacity: 0.2;
   animation: spin 15s linear infinite;
 }
+
+/* Playback Services Section */
+.detail-playback-section {
+  margin-top: 1.5rem;
+  border-top: 1px solid var(--card-border);
+  border-bottom: 1px solid var(--card-border);
+  padding: 1.5rem 0;
+}
+
+.detail-playback-section h3 {
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+  margin-bottom: 1rem;
+}
+
+.loading-links {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  font-style: italic;
+  margin-bottom: 0.75rem;
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+
+.playback-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+@media (max-width: 640px) {
+  .playback-buttons {
+    grid-template-columns: 1fr;
+  }
+}
+
+.play-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  text-decoration: none;
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: all var(--transition-fast);
+  position: relative;
+}
+
+.play-btn:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.service-icon {
+  font-size: 1.1rem;
+}
+
+.service-name {
+  flex-grow: 1;
+}
+
+.play-btn .badge {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 0.15rem 0.4rem;
+  border-radius: 4px;
+  letter-spacing: 0.02em;
+}
+
+.play-btn.direct .badge {
+  background: rgba(16, 185, 129, 0.15);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.25);
+}
+
+.play-btn.search .badge {
+  background: rgba(245, 158, 11, 0.15);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.25);
+}
+
+/* Service Brand Specific Hovers */
+.play-btn.spotify:hover {
+  border-color: #1ed760;
+  box-shadow: 0 4px 15px rgba(30, 215, 96, 0.15);
+}
+
+.play-btn.apple:hover {
+  border-color: #fc3c44;
+  box-shadow: 0 4px 15px rgba(252, 60, 68, 0.15);
+}
+
+.play-btn.youtube:hover {
+  border-color: #ff0000;
+  box-shadow: 0 4px 15px rgba(255, 0, 0, 0.15);
+}
+
+.play-btn.bandcamp:hover {
+  border-color: #629aa9;
+  box-shadow: 0 4px 15px rgba(98, 154, 169, 0.15);
+}
+
+.play-btn.discogs:hover {
+  border-color: #333;
+  box-shadow: 0 4px 15px rgba(255, 255, 255, 0.1);
+}
+
+.play-btn.odesli:hover {
+  border-color: var(--primary);
+  box-shadow: 0 4px 15px var(--primary-glow);
+}

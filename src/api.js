@@ -104,3 +104,47 @@ export async function getCoverArtUrl(mbid) {
   }
   return null;
 }
+
+/**
+ * Extract streaming relationships from MusicBrainz details object.
+ */
+export function extractStreamingLinks(mbDetails) {
+  const relations = mbDetails.relations || [];
+  const links = {};
+  
+  relations.forEach(rel => {
+    const url = rel.url ? rel.url.resource : null;
+    if (!url) return;
+    
+    if (url.includes('spotify.com')) {
+      links.spotify = url;
+    } else if (url.includes('music.apple.com')) {
+      links.apple = url;
+    } else if (url.includes('youtube.com') || url.includes('music.youtube.com')) {
+      links.youtube = url;
+    } else if (url.includes('bandcamp.com')) {
+      links.bandcamp = url;
+    } else if (url.includes('discogs.com')) {
+      links.discogs = url;
+    }
+  });
+  
+  return links;
+}
+
+/**
+ * Resolve streaming links for other platforms using Odesli.
+ */
+export async function fetchOdesliLinks(sourceUrl) {
+  const url = `https://api.odesli.co/v1/links?url=${encodeURIComponent(sourceUrl)}`;
+  try {
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(`Odesli request failed: ${response.statusText}`);
+    }
+    return await response.json();
+  } catch (error) {
+    console.warn(`Odesli resolution failed for ${sourceUrl}:`, error);
+    return null;
+  }
+}
