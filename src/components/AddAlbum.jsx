@@ -62,10 +62,17 @@ export default function AddAlbum(props) {
 
       setSuccessMsg(`Added "${album.title}" to your crate.`);
       
-      // Clear inputs and search results after a short delay
+      // Clear inputs and search results
       setArtist('');
       setTitle('');
       setResults([]);
+
+      // Automatically close modal after a short delay so user sees success message
+      if (props.onClose) {
+        setTimeout(() => {
+          props.onClose();
+        }, 800);
+      }
     } catch (err) {
       setError('Failed to add album to the database.');
       console.error(err);

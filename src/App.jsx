@@ -1,4 +1,4 @@
-import { createSignal } from 'solid-js';
+import { createSignal, Show } from 'solid-js';
 import db from './db';
 import AddAlbum from './components/AddAlbum';
 import AlbumList from './components/AlbumList';
@@ -7,6 +7,7 @@ import './App.css';
 
 function App() {
   const [selectedAlbum, setSelectedAlbum] = createSignal(null);
+  const [showSearchModal, setShowSearchModal] = createSignal(false);
 
   const handleSelectAlbum = (album) => {
     setSelectedAlbum(album);
@@ -70,7 +71,6 @@ function App() {
       }
     };
     reader.readAsText(file);
-    // Clear input value so same file can be selected again
     e.target.value = '';
   };
 
@@ -86,11 +86,14 @@ function App() {
         </div>
         
         <div class="header-actions">
+          <button onClick={() => setShowSearchModal(true)} class="btn-primary btn-sm">
+            <i class="fa-solid fa-plus"></i> Add to Crate
+          </button>
           <button onClick={handleExport} class="btn-secondary btn-sm">
-            📥 Export Crate
+            <i class="fa-solid fa-download"></i> Export Crate
           </button>
           <label class="btn-secondary btn-sm file-input-label">
-            📤 Import Crate
+            <i class="fa-solid fa-upload"></i> Import Crate
             <input type="file" accept=".json" onChange={handleImport} class="hidden-file-input" />
           </label>
         </div>
@@ -98,10 +101,6 @@ function App() {
 
       <main class="app-main">
         <div class="left-panel">
-          <section class="section-card search-section">
-            <AddAlbum />
-          </section>
-
           <section class="section-card list-section">
             <AlbumList 
               onSelect={handleSelectAlbum} 
@@ -110,7 +109,12 @@ function App() {
           </section>
         </div>
 
-        <div class="right-panel">
+        {/* Mobile drawer backdrop */}
+        <Show when={selectedAlbum()}>
+          <div class="drawer-backdrop" onClick={handleDeselect}></div>
+        </Show>
+
+        <div class={`right-panel ${selectedAlbum() ? 'drawer-open' : ''}`}>
           <section class="section-card detail-section">
             <AlbumDetail 
               album={selectedAlbum} 
@@ -119,6 +123,18 @@ function App() {
           </section>
         </div>
       </main>
+
+      {/* Add Album Search Modal Popup Overlay */}
+      <Show when={showSearchModal()}>
+        <div class="modal-backdrop" onClick={() => setShowSearchModal(false)}>
+          <div class="modal-content" onClick={(e) => e.stopPropagation()}>
+            <button onClick={() => setShowSearchModal(false)} class="modal-close-btn">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+            <AddAlbum onClose={() => setShowSearchModal(false)} />
+          </div>
+        </div>
+      </Show>
       
       <footer class="app-footer">
         <p>Record Crate PWA • Local-first storage backed by Dexie.js & MusicBrainz</p>

@@ -74,16 +74,25 @@ export async function searchAlbums(artist, title) {
 }
 
 /**
- * Fetch detailed information for a release group, including URL relationships (streaming links).
+ * Fetch detailed information for a release group, including URL relationships (streaming links) and genres.
  */
 export async function getAlbumDetails(mbid) {
-  const url = `${BASE_URL}/release-group/${mbid}?inc=url-rels&fmt=json`;
+  const url = `${BASE_URL}/release-group/${mbid}?inc=url-rels+genres&fmt=json`;
   try {
     return await rateLimitedFetch(url);
   } catch (error) {
     console.error(`Error fetching release group details for ${mbid}:`, error);
     throw error;
   }
+}
+
+/**
+ * Extract genres from MusicBrainz details object, sorted by weight.
+ */
+export function extractGenres(mbDetails) {
+  const genres = mbDetails.genres || [];
+  const sorted = [...genres].sort((a, b) => (b.count || 0) - (a.count || 0));
+  return sorted.map(g => g.name);
 }
 
 /**

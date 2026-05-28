@@ -775,3 +775,205 @@ button:disabled {
 .hidden-file-input {
   display: none !important;
 }
+
+/* Modal Search Overlay Styles */
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  animation: fadeIn 0.25s ease;
+}
+
+.modal-content {
+  background: rgba(20, 18, 38, 0.95);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 16px;
+  width: 100%;
+  max-width: 680px;
+  padding: 2rem;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+  position: relative;
+  animation: scaleIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.modal-close-btn {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--card-border);
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-primary);
+  font-size: 1.1rem;
+  transition: all var(--transition-fast);
+  padding: 0;
+}
+
+.modal-close-btn:hover {
+  background: rgba(239, 68, 68, 0.15);
+  border-color: rgba(239, 68, 68, 0.4);
+  color: var(--danger-hover);
+  transform: rotate(90deg);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes scaleIn {
+  from { transform: scale(0.95); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* Horizontal Detail Header (Less Bulky Layout) */
+.detail-header-info {
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.detail-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  flex-grow: 1;
+}
+
+.detail-title-group .title-link,
+.detail-title-group .artist-link {
+  text-decoration: none;
+  display: inline-block;
+  align-self: flex-start;
+}
+
+.detail-title-group .title-link:hover .title-value,
+.detail-title-group .artist-link:hover .artist-value {
+  text-decoration: underline;
+}
+
+.code-value-link {
+  text-decoration: none;
+  display: inline-block;
+  align-self: flex-start;
+}
+
+.code-value-link:hover .code-value {
+  border-color: var(--primary-hover);
+  color: var(--text-primary);
+  background: rgba(147, 51, 234, 0.15);
+}
+
+/* Genre Tags */
+.genre-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.genre-tag {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  background: rgba(147, 51, 234, 0.1);
+  color: #c084fc;
+  border: 1px solid rgba(147, 51, 234, 0.25);
+  padding: 0.2rem 0.6rem;
+  border-radius: 9999px;
+  letter-spacing: 0.03em;
+}
+
+/* Mobile Bottom Sheet (Drawer) Styles */
+.mobile-close-btn {
+  display: none; /* Hidden on desktop */
+}
+
+.detail-header-actions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+/* Responsive Drawer for mobile */
+@media (max-width: 768px) {
+  .right-panel {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100vw;
+    height: 60vh;
+    background: #080710;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    border-top-left-radius: 20px;
+    border-top-right-radius: 20px;
+    box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.8);
+    z-index: 1001;
+    transform: translateY(100%);
+    transition: transform 0.35s cubic-bezier(0.32, 0.94, 0.6, 1);
+    overflow: hidden;
+  }
+  
+  .right-panel.drawer-open {
+    transform: translateY(0);
+  }
+  
+  .drawer-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 1000;
+    animation: fadeIn 0.25s ease;
+  }
+  
+  .right-panel .detail-section {
+    background: transparent;
+    border: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
+    height: 100%;
+    padding: 1.5rem;
+    overflow-y: auto;
+  }
+  
+  .mobile-close-btn {
+    display: inline-block; /* Show on mobile drawer */
+  }
+  
+  .detail-artwork-area .detail-cover-image,
+  .detail-artwork-area .detail-cover-placeholder {
+    width: 100px;
+    height: 100px;
+  }
+  
+  .placeholder-disc {
+    font-size: 3rem;
+  }
+}

@@ -1,9 +1,10 @@
-import { Show, createSignal, createEffect } from 'solid-js';
+import { Show, createSignal, createEffect, For } from 'solid-js';
 import db from '../db';
-import { getAlbumDetails, extractStreamingLinks, fetchOdesliLinks } from '../api';
+import { getAlbumDetails, extractStreamingLinks, fetchOdesliLinks, extractGenres } from '../api';
 
 export default function AlbumDetail(props) {
   const [links, setLinks] = createSignal({});
+  const [genres, setGenres] = createSignal([]);
   const [loadingLinks, setLoadingLinks] = createSignal(false);
 
   const handleDelete = async () => {
@@ -20,18 +21,21 @@ export default function AlbumDetail(props) {
     }
   };
 
-  // Watch selected album and fetch streaming links asynchronously
+  // Watch selected album and fetch streaming links and genres asynchronously
   createEffect(async () => {
     const album = props.album();
     setLinks({});
+    setGenres([]);
     if (!album) return;
 
     setLoadingLinks(true);
     try {
-      // 1. Fetch details from MusicBrainz including relationships
+      // 1. Fetch details from MusicBrainz including relationships and genres
       const details = await getAlbumDetails(album.mbid);
       const directLinks = extractStreamingLinks(details);
+      const genreNames = extractGenres(details);
       
+      setGenres(genreNames.slice(0, 4)); // Show top 4 genres
       let resolvedLinks = { ...directLinks };
 
       // 2. If we found a direct streaming URL, resolve with Odesli to get other platforms
@@ -53,7 +57,7 @@ export default function AlbumDetail(props) {
       
       setLinks(resolvedLinks);
     } catch (e) {
-      console.warn("Failed resolving links:", e);
+      console.warn("Failed resolving links/genres:", e);
     } finally {
       setLoadingLinks(false);
     }
@@ -98,28 +102,56 @@ export default function AlbumDetail(props) {
           <div class="detail-content">
             <div class="detail-header">
               <h2>Album Details</h2>
-              <button onClick={handleDelete} class="btn-danger">
-                Remove from Crate
-              </button>
+              <div class="detail-header-actions">
+                <button onClick={handleDelete} class="btn-danger btn-sm">
+                  Remove
+                </button>
+                <button onClick={props.onDelete} class="btn-secondary btn-sm mobile-close-btn">
+                  Close
+                </button>
+              </div>
             </div>
             
             <div class="detail-body">
-              {/* Cover Art Display */}
-              <div class="detail-artwork-area">
-                <Show 
-                  when={album().coverUrl} 
-                  fallback={
-                    <div class="detail-cover-placeholder">
-                      <span class="placeholder-disc">💿</span>
-                    </div>
-                  }
-                >
-                  <img 
-                    src={album().coverUrl} 
-                    alt={album().title} 
-                    class="detail-cover-image" 
-                  />
-                </Show>
+              {/* Cover Art and Title Header Group (Horizontal Layout) */}
+              <div class="detail-header-info">
+                <div class="detail-artwork-area">
+                  <Show 
+                    when={album().coverUrl} 
+                    fallback={
+                      <div class="detail-cover-placeholder">
+                        <span class="placeholder-disc">💿</span>
+                      </div>
+                    }
+                  >
+                    <img 
+                      src={album().coverUrl} 
+                      alt={album().title} 
+                      class="detail-cover-image" 
+                    />
+                  </Show>
+                </div>
+                
+                <div class="detail-title-group">
+                  <a 
+                    href={`https://musicbrainz.org/release-group/${album().mbid}`}
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    class="title-link"
+                    title="View on MusicBrainz"
+                  >
+                    <span class="value title-value">{album().title}</span>
+                  </a>
+                  <a 
+                    href={`https://musicbrainz.org/search?query=artist%3A%22${encodeURIComponent(album().artist)}%22&type=artist`}
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    class="artist-link"
+                    title="Search Artist on MusicBrainz"
+                  >
+                    <span class="value artist-value">by {album().artist}</span>
+                  </a>
+                </div>
               </div>
 
               {/* Streaming Playback Services Section */}
@@ -136,7 +168,7 @@ export default function AlbumDetail(props) {
                     rel="noopener noreferrer"
                     class={`play-btn spotify ${links().spotify ? 'direct' : 'search'}`}
                   >
-                    <span class="service-icon">🟢</span>
+                    <span class="service-icon"><i class="fa-brands fa-spotify"></i></span>
                     <span class="service-name">Spotify</span>
                     <span class="badge">{links().spotify ? 'Direct' : 'Search'}</span>
                   </a>
@@ -147,7 +179,7 @@ export default function AlbumDetail(props) {
                     rel="noopener noreferrer"
                     class={`play-btn apple ${links().apple ? 'direct' : 'search'}`}
                   >
-                    <span class="service-icon">🍎</span>
+                    <span class="service-icon"><i class="fa-brands fa-apple"></i></span>
                     <span class="service-name">Apple Music</span>
                     <span class="badge">{links().apple ? 'Direct' : 'Search'}</span>
                   </a>
@@ -158,7 +190,7 @@ export default function AlbumDetail(props) {
                     rel="noopener noreferrer"
                     class={`play-btn youtube ${links().youtube ? 'direct' : 'search'}`}
                   >
-                    <span class="service-icon">🔴</span>
+                    <span class="service-icon"><i class="fa-brands fa-youtube"></i></span>
                     <span class="service-name">YouTube Music</span>
                     <span class="badge">{links().youtube ? 'Direct' : 'Search'}</span>
                   </a>
@@ -170,7 +202,7 @@ export default function AlbumDetail(props) {
                       rel="noopener noreferrer"
                       class="play-btn bandcamp direct"
                     >
-                      <span class="service-icon">⛺</span>
+                      <span class="service-icon"><i class="fa-brands fa-bandcamp"></i></span>
                       <span class="service-name">Bandcamp</span>
                       <span class="badge">Direct</span>
                     </a>
@@ -183,7 +215,7 @@ export default function AlbumDetail(props) {
                       rel="noopener noreferrer"
                       class="play-btn discogs direct"
                     >
-                      <span class="service-icon">📖</span>
+                      <span class="service-icon"><i class="fa-solid fa-record-vinyl"></i></span>
                       <span class="service-name">Discogs</span>
                       <span class="badge">Info</span>
                     </a>
@@ -196,7 +228,7 @@ export default function AlbumDetail(props) {
                       rel="noopener noreferrer"
                       class="play-btn odesli direct"
                     >
-                      <span class="service-icon">🔗</span>
+                      <span class="service-icon"><i class="fa-solid fa-link"></i></span>
                       <span class="service-name">Odesli Page</span>
                       <span class="badge">All Links</span>
                     </a>
@@ -206,14 +238,17 @@ export default function AlbumDetail(props) {
 
               {/* Metadata Info */}
               <div class="detail-info-group">
-                <div class="detail-row">
-                  <span class="label">Title</span>
-                  <span class="value title-value">{album().title}</span>
-                </div>
-                <div class="detail-row">
-                  <span class="label">Artist</span>
-                  <span class="value artist-value">{album().artist}</span>
-                </div>
+                <Show when={genres().length > 0}>
+                  <div class="detail-row">
+                    <span class="label">Genres</span>
+                    <div class="genre-tags">
+                      <For each={genres()}>
+                        {(genre) => <span class="genre-tag">{genre}</span>}
+                      </For>
+                    </div>
+                  </div>
+                </Show>
+                
                 <div class="detail-row">
                   <span class="label">Type</span>
                   <span class="value">{album().type || 'Album'}</span>
@@ -224,7 +259,15 @@ export default function AlbumDetail(props) {
                 </div>
                 <div class="detail-row">
                   <span class="label">MusicBrainz ID (MBID)</span>
-                  <span class="value code-value">{album().mbid}</span>
+                  <a 
+                    href={`https://musicbrainz.org/release-group/${album().mbid}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="code-value-link"
+                    title="Open release group on MusicBrainz"
+                  >
+                    <span class="value code-value">{album().mbid}</span>
+                  </a>
                 </div>
                 <div class="detail-row">
                   <span class="label">Added to Crate</span>
